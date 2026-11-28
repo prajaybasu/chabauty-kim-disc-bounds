@@ -27,7 +27,7 @@ namespace ChabautyKimDiscs.PolylogZeroEstimate
 open MvPolynomial
 
 /-- The residue operator which lowers a polylogarithm's index. -/
-noncomputable def lower {K : Type*} [CommRing K] {n : ℕ}
+@[expose] noncomputable def lower {K : Type*} [CommRing K] {n : ℕ}
     (f : MvPolynomial (Fin (n + 1)) K) : MvPolynomial (Fin (n + 1)) K :=
   ∑ i : Fin n, X i.castSucc * pderiv i.succ f
 
@@ -83,7 +83,7 @@ theorem horizontal_top_constant {p n : ℕ} [Fact p.Prime]
 open Polynomial
 
 /-- The finite polylogarithms, including the auxiliary geometric sum at weight zero. -/
-noncomputable def finiteLi (p k : ℕ) [Fact p.Prime] : Polynomial (ZMod p) :=
+@[expose] noncomputable def finiteLi (p k : ℕ) [Fact p.Prime] : Polynomial (ZMod p) :=
   ∑ j ∈ Finset.range (p - 1),
     Polynomial.C (((j + 1 : ℕ) : ZMod p)⁻¹ ^ k) * Polynomial.X ^ (j + 1)
 

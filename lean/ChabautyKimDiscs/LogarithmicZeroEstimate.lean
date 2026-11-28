@@ -27,7 +27,7 @@ local notation "K" => RatFunc (ZMod p)
 noncomputable abbrev liftPoly := algebraMap (Polynomial k) K
 
 /-- Denominator of the logarithmic connection with the specified finite poles. -/
-noncomputable def poleProduct (s : Finset k) : Polynomial k :=
+@[expose] noncomputable def poleProduct (s : Finset k) : Polynomial k :=
   ∏ a ∈ s, (X - C a)
 
 private theorem poleProduct_ne_zero (s : Finset k) : poleProduct s ≠ 0 :=
@@ -328,7 +328,7 @@ private theorem slope_mul (x y : K) : slope (x * y) = slope x * y + x * slope y 
   ring
 
 /-- Polynomial connection matrix cleared by `T = poleProduct (insert 0 s)`. -/
-noncomputable def polyConnectionMatrix {J : Type*} (s : Finset k) (A : k → Matrix J J k) :
+@[expose] noncomputable def polyConnectionMatrix {J : Type*} (s : Finset k) (A : k → Matrix J J k) :
     Matrix J J (Polynomial k) :=
   ∑ a ∈ s, poleProduct ((insert 0 s).erase a) • (A a).map C
 
@@ -626,5 +626,135 @@ theorem cyclic_logarithmic_zero_estimate {J : Type*} [Fintype J] [LinearOrder J]
       rw [hT_split]
       exact hpres
   exact hprop i₀.val
+
+/-- Connection matrix with pole product `T = ∏_{a ∈ insert b s} (X - a)` at an arbitrary
+centre `b : k`. -/
+@[expose] noncomputable def polyConnectionMatrixAt {J : Type*} [Fintype J]
+    (b : k) (s : Finset k) (A_res : k → Matrix J J k) : Matrix J J (Polynomial k) :=
+  ∑ a ∈ s, poleProduct ((insert b s).erase a) • (A_res a).map C
+
+private lemma comp_X_add_C_sub_C (b a : k) :
+    (X - C a).comp (X + C b) = X - C (a - b) := by
+  simp only [Polynomial.sub_comp, Polynomial.X_comp, Polynomial.C_comp, map_sub]
+  ring
+
+private lemma comp_X_add_C_poleProduct (b : k) (t : Finset k) :
+    (poleProduct t).comp (X + C b) = poleProduct (t.image (· - b)) := by
+  classical
+  have hinj : Function.Injective (fun a : k => a - b) := sub_left_injective
+  simp only [poleProduct]
+  rw [Polynomial.prod_comp, Finset.prod_image (fun x _ y _ h => hinj h)]
+  exact Finset.prod_congr rfl fun a _ => comp_X_add_C_sub_C b a
+
+private lemma comp_X_add_C_derivative (b : k) (f : Polynomial k) :
+    (f.comp (X + C b)).derivative = f.derivative.comp (X + C b) := by
+  rw [Polynomial.derivative_comp, Polynomial.derivative_add, Polynomial.derivative_X,
+    Polynomial.derivative_C, add_zero, one_mul]
+
+private lemma comp_X_add_C_natDegree (b : k) (f : Polynomial k) :
+    (f.comp (X + C b)).natDegree = f.natDegree := by
+  rw [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C, mul_one]
+
+private lemma comp_X_add_C_inj (b : k) :
+    Function.Injective (fun f : Polynomial k => f.comp (X + C b)) := by
+  intro f g h
+  have h' := congrArg (fun q => q.comp (X + C (-b))) h
+  simpa [Polynomial.comp_assoc, Polynomial.add_comp, Polynomial.X_comp, Polynomial.C_comp,
+    ← map_add] using h'
+
+/-- End-to-end cyclic form of Theorem 1.1 at an arbitrary centre `b : k`:
+starting from any nonzero polynomial row `P` of degree at most `A` and a truncated
+logarithmic jet `w` modulo `(X - b)^p` with `w unitCol = 1`, we have
+`(X - b)^(H + 1) ∤ P · w` whenever `H = N A + d C(N, 2) < p` with
+`d = (insert b s).card - 1`. -/
+theorem cyclic_logarithmic_zero_estimate_at_center {J : Type*} [Fintype J] [LinearOrder J]
+    (b : k) (s : Finset k) (A_res : k → Matrix J J k) (unitCol : J)
+    (tri : ∀ a ∈ s, ∀ i j, j ≤ i → A_res a i j = 0)
+    (joint : ∀ c : J → k, (∀ a ∈ s, c ᵥ* A_res a = 0) → ∀ j ≠ unitCol, c j = 0)
+    (P : J → Polynomial k) (hP : P ≠ 0) (A : ℕ) (hPA : ∀ j, (P j).natDegree ≤ A)
+    (H_lt : Fintype.card J * A + ((insert b s).card - 1) * (Fintype.card J).choose 2 < p)
+    (w : J → Polynomial k) (hw : w unitCol = 1)
+    (jet : ∀ j, (X - C b) ^ p ∣ poleProduct (insert b s) * (w j).derivative -
+      (polyConnectionMatrixAt b s A_res *ᵥ w) j) :
+    ¬ (X - C b) ^ (Fintype.card J * A + ((insert b s).card - 1) * (Fintype.card J).choose 2 + 1) ∣
+      P ⬝ᵥ w := by
+  classical
+  let s' : Finset k := s.image (· - b)
+  let A_res' : k → Matrix J J k := fun c => A_res (c + b)
+  let shift : Polynomial k →+* Polynomial k := Polynomial.compRingHom (X + C b)
+  have hshift_apply (f : Polynomial k) : shift f = f.comp (X + C b) := rfl
+  have hinj : Function.Injective (fun a : k => a - b) := sub_left_injective
+  have hins : insert (0 : k) s' = (insert b s).image (· - b) := by
+    simp [s', Finset.image_insert]
+  have hcard : (insert (0 : k) s').card = (insert b s).card := by
+    rw [hins, Finset.card_image_of_injective _ hinj]
+  have htri' : ∀ c ∈ s', ∀ i j, j ≤ i → A_res' c i j = 0 := by
+    intro c hc i j hij
+    rcases Finset.mem_image.mp hc with ⟨a, ha, rfl⟩
+    simpa [A_res'] using tri a ha i j hij
+  have hjoint' : ∀ c : J → k, (∀ a ∈ s', c ᵥ* A_res' a = 0) → ∀ j ≠ unitCol, c j = 0 := by
+    intro c hc
+    exact joint c fun a ha => by
+      have ha' : a - b ∈ s' := Finset.mem_image.mpr ⟨a, ha, rfl⟩
+      simpa [A_res'] using hc (a - b) ha'
+  let P' : J → Polynomial k := fun j => shift (P j)
+  let w' : J → Polynomial k := fun j => shift (w j)
+  have hP' : P' ≠ 0 := by
+    intro h0
+    apply hP
+    funext j
+    have hj := congrFun h0 j
+    exact comp_X_add_C_inj b (hj.trans (map_zero shift).symm)
+  have hPA' : ∀ j, (P' j).natDegree ≤ A := fun j => by
+    dsimp [P']; rw [hshift_apply, comp_X_add_C_natDegree]; exact hPA j
+  have hw' : w' unitCol = 1 := by simp [w', hw]
+  have hH_lt' :
+      Fintype.card J * A + ((insert (0 : k) s').card - 1) * (Fintype.card J).choose 2 < p := by
+    rwa [hcard]
+  have hconn (j : J) :
+      shift ((polyConnectionMatrixAt b s A_res *ᵥ w) j) =
+        (polyConnectionMatrix s' A_res' *ᵥ w') j := by
+    simp only [polyConnectionMatrixAt, polyConnectionMatrix, Matrix.mulVec, dotProduct,
+      Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.map_apply, map_sum, map_mul,
+      Finset.sum_mul]
+    rw [Finset.sum_comm]
+    conv_rhs => rw [Finset.sum_comm]
+    rw [Finset.sum_image (fun x _ y _ h => hinj h)]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    refine Finset.sum_congr rfl fun i _ => ?_
+    have herase : ((insert b s).erase a).image (· - b) = (insert (0 : k) s').erase (a - b) := by
+      rw [hins, Finset.image_erase hinj]
+    have hpp : shift (poleProduct ((insert b s).erase a)) =
+        poleProduct ((insert (0 : k) s').erase (a - b)) := by
+      rw [hshift_apply, comp_X_add_C_poleProduct, herase]
+    have hC : shift (C (A_res a j i)) = C (A_res' (a - b) j i) := by
+      simp [A_res', hshift_apply]
+    rw [hpp, hC]
+  have hjet' (j : J) : X ^ p ∣ poleProduct (insert 0 s') * (w' j).derivative -
+      (polyConnectionMatrix s' A_res' *ᵥ w') j := by
+    obtain ⟨q, hq⟩ := jet j
+    refine ⟨shift q, ?_⟩
+    have hq' := congrArg shift hq
+    rw [map_sub, map_mul, map_mul, map_pow, hconn j] at hq'
+    have hXb : shift (X - C b) = X := by
+      rw [hshift_apply, comp_X_add_C_sub_C, sub_self, map_zero, sub_zero]
+    have hT : shift (poleProduct (insert b s)) = poleProduct (insert 0 s') := by
+      rw [hshift_apply, comp_X_add_C_poleProduct, ← hins]
+    have hdw : shift (w j).derivative = (w' j).derivative := by
+      dsimp [w']; rw [hshift_apply, ← comp_X_add_C_derivative, hshift_apply]
+    rwa [hXb, hT, hdw] at hq'
+  have hres := cyclic_logarithmic_zero_estimate s' A_res' unitCol htri' hjoint' P' hP' A hPA'
+    hH_lt' w' hw' hjet'
+  intro hdiv
+  apply hres
+  obtain ⟨q, hq⟩ := hdiv
+  refine ⟨shift q, ?_⟩
+  have hq' := congrArg shift hq
+  have hdot : shift (P ⬝ᵥ w) = P' ⬝ᵥ w' := by
+    simp [dotProduct, P', w', map_sum, map_mul]
+  have hXb : shift (X - C b) = X := by
+    rw [hshift_apply, comp_X_add_C_sub_C, sub_self, map_zero, sub_zero]
+  rw [hdot, map_mul, map_pow, hXb, ← hcard] at hq'
+  exact hq'
 
 end ChabautyKimDiscs.LogarithmicZeroEstimate

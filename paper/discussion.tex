@@ -147,15 +147,15 @@ The companion Lean~4 package and computational scripts are available at
 \begin{quote}
 \url{https://github.com/prajaybasu/chabauty-kim-disc-bounds}.
 \end{quote}
-The logarithmic modules verify the cyclic-row construction and degree growth
-from a single input row at centre $b=0$ (\texttt{cyclic\_logarithmic\_zero\_estimate}),
-the last-pivot echelon row and adjugate denominator, the bounded-height
-horizontal classification, jet differentiation, and the dimension and kernel
-calculations underlying the quadratic lower bound; the realisation by iterated
-integrals is given in Section~\ref{sec:zero}. The Selmer and disc modules
-verify bounded-degree elimination, primitive $p$-adic reduction, and inverse
-translation, while localisation, the Coleman comparison, and the
-auxiliary-polynomial root count are supplied by the cited results and
+The logarithmic and polylogarithm modules verify the full cyclic proof of
+Theorem~\ref{thm:zero} at an arbitrary centre~$b$
+(\texttt{LogarithmicZeroEstimate}), Corollary~\ref{cor:box}
+(\texttt{PolylogBoxEstimate}), and Lemma~\ref{lem:mixed-disc-count}
+(\texttt{MixedDiscCount}), together with the dimension and kernel calculations
+underlying the quadratic lower bound; the realisation by iterated integrals is
+given in Section~\ref{sec:zero}. The Selmer and disc modules verify bounded-degree
+elimination, primitive $p$-adic reduction, and inverse translation, while the
+localisation formulas and Coleman comparison enter from the cited results in
 Section~\ref{sec:discs}. Finally, the exceptional-prime modules verify the
 local $p$-adic tail bounds and finite-field sieve implications, with the exact
 tables checked by the arithmetic programs described in

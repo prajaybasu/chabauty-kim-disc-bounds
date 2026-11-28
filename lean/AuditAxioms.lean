@@ -3,6 +3,8 @@ module
 import ChabautyKimDiscs
 import all ChabautyKimDiscs.GroupedDilog
 import all ChabautyKimDiscs.LogarithmicZeroEstimate
+import all ChabautyKimDiscs.PolylogBoxEstimate
+import all ChabautyKimDiscs.MixedDiscCount
 import all ChabautyKimDiscs.MirimanoffFamily
 import all ChabautyKimDiscs.MirimanoffLocalExpansion
 import all ChabautyKimDiscs.MirimanoffSieve
