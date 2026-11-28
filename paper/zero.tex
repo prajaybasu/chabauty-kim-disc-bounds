@@ -53,18 +53,17 @@ Horizontality gives
 \[
  h_j'=-\sum_{a\in \Sigma}\frac{1}{X-a}\sum_{i<j}h_i(A_a)_{ij}.
 \]
-By induction all numerators on the right are in $k$.
-The formal Laurent derivative at $a$ has zero coefficient at
-$(X-a)^{-1}$, since only the derivative of the constant term could
-contribute. Taking residues at the distinct $a$ makes every numerator
-zero. Hence $h_j'=0$. To see why this implies $h_j\in k$ here, write a
-nonzero coordinate in lowest terms as $u/v$. The identity $u'v=uv'$
-gives $v\mid v'$, whence $v'=0$ by degree and then $u'=0$.
-Both polynomials have degree less than $p$, so coefficient comparison
-makes both constant. The zero coordinate is already constant.
-This proves the induction, including the empty sum for the first
-coordinate. The same residue equations give $hA_a=0$ for every $a$.
-The common-kernel hypothesis and the pivot entry $1$ give $h=e$.
+By induction all numerators on the right lie in $k$. In the formal Laurent
+series ring $k((X-a))$, the derivative of $(X-a)^m$ is $m(X-a)^{m-1}$ and thus
+never produces $(X-a)^{-1}$; taking residues at each distinct pole $a\in\Sigma$
+therefore forces every numerator to vanish, whence $h_j'=0$. Writing a nonzero
+coordinate in lowest terms as $u/v$, the identity $u'v=uv'$ implies $v\mid v'$,
+so $v'=0$ by degree and hence $u'=0$. Since both $u$ and $v$ have degree
+strictly less than $p$, coefficient comparison shows that both are constant
+(and a zero coordinate is trivially constant). This completes the induction,
+including the empty sum for the first coordinate, and the same residue equations
+give $hA_a=0$ for every $a\in\Sigma$. By the common-kernel hypothesis and the
+pivot entry~$1$, we conclude that $h=e$.
 
 The identity $q B^{-1}=\operatorname{adj}(B)$ expresses $qe$ as a
 polynomial linear combination of the rows of $M$. If $Pw$ vanished

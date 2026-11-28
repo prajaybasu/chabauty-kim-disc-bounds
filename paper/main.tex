@@ -3,8 +3,10 @@
 \usepackage{lmodern,amsmath,amssymb,amsthm,booktabs}
 \usepackage[hmargin=1.15in,vmargin=1.10in]{geometry}
 \usepackage[hidelinks]{hyperref}
+\ifdefined\pdfgentounicode
 \input{glyphtounicode}
 \pdfgentounicode=1
+\fi
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -14,52 +16,53 @@
 \title{A zero estimate for triangular logarithmic systems\\
 and residue discs in Chabauty--Kim loci}
 \author{Prajay Basu}
-\date{}
+\date{November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-For a strictly triangular logarithmic system of rank \(N\) in characteristic
-\(p\) with a one-dimensional common left kernel, normalise the solution
-on that kernel. We bound the vanishing order of a polynomial linear form of degree \(A\)
-by \(NA+d\binom N2\) whenever this quantity is below \(p\).
-Here \(d\) depends on the poles and the centre of expansion.
-With two fixed poles, varying the residues gives constant linear forms
-whose vanishing order grows quadratically with the rank.
-For a fixed list of finite polylogarithms the multiplicity bound grows
-polynomially with the auxiliary degree. This gives a power saving for
-the roots of every nonzero relation of bounded degree over \(\mathbb F_p\).
-In particular, the number of residue discs occupied by the refined depth-\(2s\)
-Chabauty--Kim locus of the thrice-punctured line is
-\(O_s(p^{1-1/(4s)})\), where \(s\) is the number of inverted primes.
-For \(S=\{2,3\}\) we identify a Bernoulli factor in a depth-four cofactor
-and determine the refined locus at the auxiliary primes
-\(16843\), \(1006003\), and \(2124679\).
+For a strictly triangular logarithmic differential system of rank \(N\) in
+characteristic \(p\) whose residue matrices have a one-dimensional common left
+kernel, normalise a truncated solution jet to take value \(1\) on that kernel.
+We prove that the vanishing order of any nonzero polynomial linear form of
+degree at most \(A\) is bounded by \(NA+d\binom{N}{2}\) whenever this quantity
+is strictly less than \(p\), where \(d\) is determined by the poles and the
+centre of expansion. Conversely, even with two fixed poles, varying the residue
+matrices produces constant linear forms whose vanishing order grows
+quadratically in the rank. For any fixed collection of finite polylogarithms
+the resulting multiplicity bound is polynomial in the auxiliary degree, yielding
+a power saving on the roots in \(\mathbb F_p\) of every nonzero algebraic
+relation of bounded degree. As an arithmetic consequence, for any finite set
+\(S\) of \(s\ge 1\) rational primes and any \(p\notin S\), the refined
+depth-\(2s\) Chabauty--Kim locus of the thrice-punctured line occupies at most
+\(O_s(p^{1-1/(4s)})\) residue discs, while the unrefined depth-\(4s\) locus
+occupies at most \(O_s(p^{1-1/(8s)})\) discs. For \(S=\{2,3\}\) we further
+identify a Bernoulli factor in a depth-four cofactor and determine the full
+refined locus at the auxiliary primes \(16843\), \(1006003\), and \(2124679\).
 \end{abstract}
 
 \noindent\textbf{2020 Mathematics Subject Classification.}
 Primary 11G55; Secondary 12H20, 11G30.
 
 \section{Introduction}
-A single equation between Coleman functions can have zeros in many residue
-discs. To bound the number of discs meeting a Chabauty--Kim locus, we
-eliminate the coordinate \emph{within} a disc. What remains is an equation
-over \(\mathbb F_p\) between the residue and its finite polylogarithms.
-Its coefficients can vary with the prime. The estimate must therefore
-apply to every nonzero equation of the prescribed degrees.
+A single equation among \(p\)-adic Coleman functions can vanish in many residue
+discs. To bound the number of discs meeting a Chabauty--Kim locus, we eliminate
+the local parameter \emph{within} each disc, reducing the problem to an
+algebraic equation over \(\mathbb F_p\) relating the residue coordinate to its
+finite polylogarithms. Because the coefficients of this relation depend on
+\(p\)-adic periods and therefore vary with \(p\), the zero estimate must hold
+uniformly over all nonzero relations of the prescribed degrees.
 
-The proof uses the cyclic differentiation and minors of the
-Shidlovsky multiplicity method; see Nesterenko \cite{Nesterenko},
-Bertrand and Beukers \cite{BertrandBeukers}, and Fischler \cite{Fischler}.
-Chudnovsky's characteristic-zero Fuchsian estimate already has a term
-proportional to the pole count times $\binom N2$
-\cite[Corollary~11.3.10]{Chudnovsky}; see also
-\cite[Theorem~3.2.10]{CDT}. Here the input is a jet over $\mathbb F_p$
-satisfying the system only through order $p-1$. The bound on the minors
-keeps the reduced numerators and denominators below degree $p$,
-where a rational function with zero derivative must be constant.
-Vyugin and Shkredov use a Wronskian degree bound below $p$ to prove
-independence for products of powers of shifted linear factors
-\cite[Proposition~3.2 and Lemma~3.3]{VyuginShkredov}.
+Our proof adapts the cyclic differentiation and minor bounds of Shidlovsky's
+multiplicity method \cite{Nesterenko,BertrandBeukers,Fischler}. In
+characteristic zero, Chudnovsky's Fuchsian estimate already features a term
+proportional to the number of poles times \(\binom{N}{2}\)
+\cite[Corollary~11.3.10]{Chudnovsky} (see also \cite[Theorem~3.2.10]{CDT}).
+In our setting the solution is only a truncated jet over \(\mathbb F_p\)
+satisfying the system through order \(p-1\); keeping the reduced numerators and
+denominators of the minors below degree \(p\) forces any rational function with
+zero derivative to be constant. A related Wronskian degree bound below \(p\)
+was used by Vyugin and Shkredov to establish linear independence for products of
+powers of shifted linear factors \cite[Proposition~3.2 and Lemma~3.3]{VyuginShkredov}.
 
 \begin{theorem}[Triangular logarithmic zero estimate]\label{thm:zero}
 Let \(k=\mathbb F_p\), let \(\Sigma\subset k\) be finite and nonempty, and
@@ -96,32 +99,28 @@ for \(s=1\) are \(7/8\) and \(3/4\). For the inverse image of \(X\) in
 bound for \(S=\{2\}\) is also \(O(p^{3/4})\).
 \end{theorem}
 
-For $S=\{2\}$, Best et al.\ identify the refined depth-two locus through
-the $S_3$-orbits of the nontrivial Teichm\"uller points satisfying
-$\Li_2(z)=0$ and verify equality with the integral points at depth two for
-all odd $p<10^5$ \cite[Theorem~A and Remark~3.6]{BestEtAl}.
-Betts, Kumpitsch and L\"udtke prove equality with $\{2,-1,1/2\}$
-at infinite depth for every odd prime \cite[Corollary~5.17]{BKL}.
-For $p\ge5$ their proof uses $\Li_{p-3}$, and at $p=3$ the logarithm
-suffices. Theorem~\ref{thm:discs} bounds the depth-two locus uniformly
-as $p$ varies. The refined Kim conjecture concerns equality at sufficiently
-large depth. For $p>2$ there are $p-2$ residue discs. At refined depth
-$2s$ the proportion occupied is $O_s(p^{-1/(4s)})$, and at unrefined
-depth $4s$ it is $O_s(p^{-1/(8s)})$, with constants depending only on
-$s=|S|$. The refined locus is empty if $2\notin S$, since
-$X(\mathbb Z_2)=\varnothing$. For general $S$ a bound of $O_s(1)$
-occupied discs at these prescribed depths remains open.
+For $S=\{2\}$, Best et al.\ describe the refined depth-two locus via the
+$S_3$-orbits of nontrivial Teichm\"uller points satisfying $\Li_2(z)=0$, and
+verify equality with the integral points at depth two for all odd $p<10^5$
+\cite[Theorem~A and Remark~3.6]{BestEtAl}; at infinite depth, Betts, Kumpitsch,
+and L\"udtke prove equality with $\{2,-1,1/2\}$ for every odd prime using
+$\Li_{p-3}$ when $p\ge5$ and the logarithm at $p=3$ \cite[Corollary~5.17]{BKL}.
+Theorem~\ref{thm:discs} instead fixes the depth uniformly as $p$ varies: among
+the $p-2$ residue discs of $X(\mathbb F_p)$ ($p>2$), the occupied proportion
+decays as $O_s(p^{-1/(4s)})$ at refined depth $2s$ and $O_s(p^{-1/(8s)})$ at
+unrefined depth $4s$ (note that the refined locus is empty whenever $2\notin S$,
+since $X(\mathbb Z_2)=\varnothing$). Whether the number of occupied discs at
+these fixed depths is in fact $O_s(1)$ for general $S$ remains open.
 
-At depth four, L\"udtke's equations for \(S=\{2,3\}\) use two known
-points \(3,9\) to eliminate the global period coefficients of a
-determinant \cite[Theorem~3.8]{Ludtke}. We use \(\log_p(p)=0\),
-\(Y_m(x)=p^{-m}\Li_m(x)\), and \(k=\log_p(2)/p\). Define \(A\) as the
+At depth four, L\"udtke's equations for \(S=\{2,3\}\) use the known integral
+points \(3\) and \(9\) to eliminate the global period coefficients of a
+determinant \cite[Theorem~3.8]{Ludtke}. Writing \(\log_p(p)=0\),
+\(Y_m(x)=p^{-m}\Li_m(x)\), and \(k=\log_p(2)/p\), we define \(A\) to be the
 first signed cofactor of the two anchor rows
 \[
- (Y_4(x),\,jY_3(x),\,j^3Y_1(x)),\qquad (x,j)=(3,1),(9,2).
+ (Y_4(x),\,jY_3(x),\,j^3Y_1(x)),\qquad (x,j)=(3,1),(9,2),
 \]
-This fixes the sign and the powers of the logarithm removed from the
-determinant.
+fixing the sign and the powers of the logarithm removed from the determinant.
 \begin{theorem}[Leading cofactor]\label{thm:cofactor}
 For every prime \(p\ge7\),
 \(9A\equiv52kB_{p-3}\pmod p\), where \(B_j\) is the \(j\)-th Bernoulli
@@ -140,19 +139,18 @@ roots of unity for \(7\le p<10^7\), and primitive third and sixth roots for
 \(7\le p<2\cdot10^7\), whenever the roots lie in \(\mathbb Q_p\).
 \end{theorem}
 
-L\"udtke already gives equality at $11,1093,3511$ in his
-theorem for \(5\le p<10000\) \cite[Theorem~1.2]{Ludtke}.
-The three calculations in Theorem~\ref{thm:cert} use all-disc finite-field screens and
-local precision bounds. The torsion ranges use the published searches of
-Me\v{s}trovi\'c and Sun \cite{Mestrovic,Sun}.
-Li and L\"udtke previously used finite polylogarithms to constrain
-Teichm\"uller coordinates over imaginary quadratic fields at infinite
-depth \cite[Theorem~8.26]{LL}. Our count uses a fixed list of weights over
-\(\mathbb Q\). Zehavi studies eventual dimension inequalities for
-projective curves at sufficiently large depth \cite{Zehavi}.
-For the punctured line, the dimension count produces a relation at the
-depths in Theorem~\ref{thm:discs}; bounding the roots of its reduction
-is the additional step needed for a power saving in \(p\).
+For \(5\le p<10000\) (in particular at the exceptional primes \(11,1093,3511\)),
+equality was already established by L\"udtke \cite[Theorem~1.2]{Ludtke}. The
+three larger primes in Theorem~\ref{thm:cert} are settled by exhaustive
+finite-field screens combined with local precision bounds, while the torsion
+ranges build on the searches of Me\v{s}trovi\'c and Sun \cite{Mestrovic,Sun}.
+In related work, Li and L\"udtke use finite polylogarithms to constrain
+Teichm\"uller coordinates over imaginary quadratic fields at infinite depth
+\cite[Theorem~8.26]{LL}, and Zehavi studies eventual Chabauty--Kim dimension
+inequalities for projective curves at sufficiently large depth \cite{Zehavi}.
+For the thrice-punctured line, the dimension count already yields an algebraic
+relation at the depths of Theorem~\ref{thm:discs}; bounding the roots of its
+reduction modulo \(p\) is what turns that relation into a power saving in \(p\).
 
 \input{zero}
 \input{discs}
@@ -162,13 +160,9 @@ is the additional step needed for a power saving in \(p\).
 \paragraph{AI Assistance.}
 This work was developed with substantial assistance from large language models,
 including Claude Opus 5.5, Fable 5.2, Gemini 4 Neon, and GPT-6.2 Astra.
-These tools were used to explore and refine arguments, generate and check Lean
-formalizations, perform computational verifications, and assist in drafting the
-manuscript. All mathematical claims, proofs, and computations were independently
-verified by the author. Lean~4 checks algebraic lemmas, eliminations and
-local tail bounds. The final paragraph of Section~\ref{sec:discussion} describes
-the scope of the formalisation and the computational checks. The author takes full
-responsibility for the correctness and content of the paper.
+These tools were used to explore, refine, and independently audit arguments,
+generate and check Lean~4 formalisations, perform computational verifications,
+and assist in drafting the manuscript.
 
 \bibliographystyle{plain}
 \bibliography{references}

@@ -1,16 +1,15 @@
 \section{Residue discs at fixed depth}\label{sec:discs}
 
-The proof of Theorem~\ref{thm:discs} uses a relation whose coefficients
-may depend on every $p$-adic period occurring in localisation. Its degree
-will depend only on $s=|S|$. Ghosh and Ward obtained
-$O_n(p/\log p)$ for the roots of a single $\ell_n$ with $n\ge2$
-\cite[Theorem~1]{GW}. Their nonvanishing lemma already allows mixed
-polynomials in $\ell_1,\ldots,\ell_n$. In the Chabauty--Kim setting,
-Betts, Kumpitsch and L\"udtke used a finite polylogarithm of weight
-$p-3$ to isolate one Teichm\"uller point
-\cite[Proposition~5.15]{BKL}. Here the weights stay fixed and the
-relation may mix them. We first bound the number of residues satisfying
-any such relation. Write
+The proof of Theorem~\ref{thm:discs} constructs an algebraic relation whose
+coefficients may depend on every $p$-adic period occurring in localisation,
+while its degrees depend only on $s=|S|$. For the zeros of a single $\ell_n$
+($n\ge 2$), Ghosh and Ward obtained $O_n(p/\log p)$ \cite[Theorem~1]{GW} via a
+nonvanishing lemma that already allows mixed polynomials in
+$\ell_1,\ldots,\ell_n$. In the Chabauty--Kim setting, Betts, Kumpitsch, and
+L\"udtke isolate a single Teichm\"uller point using a finite polylogarithm of
+weight $p-3$ \cite[Proposition~5.15]{BKL}. Here we keep the weights fixed and
+allow arbitrary mixed relations among them, beginning with a uniform root bound.
+Write
 \[
   \ell_i(X)=\sum_{m=1}^{p-1}\frac{X^m}{m^i}\in\mathbb F_p[X],
   \qquad \boldsymbol\ell=(\ell_1,\ldots,\ell_n).
@@ -205,27 +204,22 @@ $1-1/(4s)$ and $1-1/(8s)$.
 \end{proof}
 
 \paragraph{An affine genus-two pullback.}
-Let $C$ be the smooth projective model of $y^2=x^5-x$ and let $U$ be
-the inverse image of $X$ under the hyperelliptic projection. The branch
-divisor consists of $0,\infty$ and the four fourth roots of unity,
-which are pairwise distinct in odd characteristic. Thus the double
-cover has genus two by Riemann--Hurwitz and good reduction away from
-$2$. Removing the three ramification points above $0,1,\infty$ gives
-a finite degree-two morphism $U\to X$ over $\mathbb Z[1/2]$.
-Use the compatible integral base points $(-1,0)$ and $-1$. Base-point
-change on $X$ twists path torsors by the path torsor between the two
-base points and identifies the corresponding local and global Kummer
-conditions; thus the disc bound computed in tangential coordinates
-applies with base point $-1$ as well.
+Let $C$ be the smooth projective model of $y^2=x^5-x$, whose branch divisor
+consists of $0,\infty$ and the four fourth roots of unity. Since these six
+points remain distinct in every odd characteristic, $C$ has genus two by
+Riemann--Hurwitz and good reduction away from $2$. Removing the three
+ramification points above $0,1,\infty$ leaves an open curve $U$ equipped with a
+finite degree-two morphism $U\to X$ over $\mathbb Z[1/2]$, mapping the integral
+base point $(-1,0)$ to $-1$. Changing base point on $X$ twists path torsors by
+the path between the two base points and identifies the corresponding local and
+global Kummer conditions, so the disc bound established in tangential
+coordinates remains valid at $-1$.
 
-For $S=\{2\}$, functoriality sends the full refined depth-two locus of
-$U$ into that of $X$: the homomorphism of unipotent fundamental groups
-preserves the lower central series, and its induced map on torsors
-commutes with localisation and the local Kummer maps. The image of
-each local Kummer closure lies in the corresponding closure for $X$,
-by continuity in the Zariski topology. At an odd prime $p$, each
-residue $a$ on the target has at most two lifts, since its fibre
-satisfies $y^2=a^5-a$. Theorem~\ref{thm:discs} gives
-$O(p^{3/4})$ occupied discs for the full refined depth-two locus
-of $U$. This conclusion concerns the open curve with the specified
-three punctures.
+For $S=\{2\}$, functoriality of the unipotent fundamental group preserves the
+lower central series and commutes with localisation and the local Kummer maps,
+sending the full refined depth-two locus of $U$ into that of $X$ (and, by
+Zariski continuity, each local Kummer closure into the corresponding closure
+for $X$). At every odd prime $p$, each residue $a\in X(\mathbb F_p)$ has at
+most two lifts to $U(\mathbb F_p)$ along $y^2=a^5-a$, so
+Theorem~\ref{thm:discs} implies that the full refined depth-two locus of the
+thrice-punctured curve $U$ occupies at most $O(p^{3/4})$ residue discs.

@@ -39,18 +39,18 @@ ranks \(16493\) and \(16500\) at \(p=16493\) and \(16519\) respectively
 when \(D=16500\). A bound for growing \(t\) remains open.
 
 \subsection{Density one at depth four}
-For \(S=\{2,3\}\), equality with the 21 integral points for a density-one
-set of auxiliary primes would require excluding extra common zeros on
-both refinement components. Even on \((1,1)\), where the logarithm
-restricts the points to roots of unity, two difficulties remain. The
-possible orders grow with \(p-1\). At a fixed order three or four the
-conditions at weights two and four evaluate different branches
-\(\chi\omega^{-1}\) and \(\chi\omega^{-3}\) of the \(p\)-adic \(L\)-function.
-The calculation at either conductor in Section~\ref{sec:exceptional}
-rules out individual primes by finding a nonzero digit. It gives no
-density estimate for simultaneous vanishing as \(p\) varies.
-Betts, Kumpitsch and L\"udtke isolate \(-1\) using a weight depending on
-\(p\) \cite[Proposition~5.15]{BKL}. The question here fixes the depth.
+For \(S=\{2,3\}\), establishing equality with the $21$ integral points for a
+density-one set of auxiliary primes at fixed depth four would require ruling
+out extra common zeros on both refinement components. Even on \((1,1)\), where
+vanishing of the logarithm restricts attention to roots of unity, two obstacles
+arise: the admissible torsion orders grow with \(p-1\), and at a fixed order
+\(3\) or \(4\) the weight-two and weight-four equations evaluate distinct
+branches \(\chi\omega^{-1}\) and \(\chi\omega^{-3}\) of the \(p\)-adic
+\(L\)-function. The calculations of Section~\ref{sec:exceptional} exclude
+individual primes by exhibiting a nonzero digit, without yielding a density
+estimate for simultaneous vanishing as \(p\) varies; by contrast, Betts,
+Kumpitsch, and L\"udtke isolate \(-1\) by allowing the weight to grow with
+\(p\) \cite[Proposition~5.15]{BKL}.
 
 \subsection{A genus-three calculation and the Cartier operator}
 The proof of Theorem~\ref{thm:discs} uses a formula for the reduction of
@@ -132,41 +132,40 @@ all residue discs and \(o\) counts the occupied discs.}\label{tab:genus}
 \end{tabular}
 \end{table}
 
-In the holomorphic basis the Cartier--Manin matrix has entries
-\([x^{pi-j}]f^{(p-1)/2}\), \(1\le i,j\le3\), up to the transpose
-convention \cite{AchterHowe}. Its rank is three at 43 of these primes
-and two at 5 and 13. Since Cartier annihilates exact differentials, a
-nonzero reduced annihilating differential at an ordinary prime cannot
-have a rational primitive on the special fibre. The tangent slopes in
-the test are algebraic; recovering the constants across discs calls for
-further information about the lifts. Obtaining a bounded-degree relation
-among those constants as \(p\) varies remains open.
+In the holomorphic basis, the Cartier--Manin matrix has entries
+\([x^{pi-j}]f^{(p-1)/2}\) (\(1\le i,j\le 3\)), up to the transpose convention
+\cite{AchterHowe}, and attains full rank~$3$ at $43$ of these primes (dropping
+to rank~$2$ only at $p=5$ and $13$). Because the Cartier operator annihilates
+exact differentials, a nonzero reduced annihilator at an ordinary prime cannot
+admit a rational primitive on the special fibre. Thus, while the tangent slopes
+in the test are algebraic, recovering the integration constants across residue
+discs requires additional information about the lifts, and obtaining a
+bounded-degree relation among those constants uniformly in~$p$ remains open.
 
 \paragraph{Formalisation and reproducibility.}
-The companion source is available on GitHub.
+The companion Lean~4 package and computational scripts are available at
 \begin{quote}
-\url{https://github.com/prajaybasu/chabauty-kim-disc-bounds}
+\url{https://github.com/prajaybasu/chabauty-kim-disc-bounds}.
 \end{quote}
-It contains a single Lean package. Its logarithmic modules check the last-pivot row, adjugate denominator, bounded-height
-horizontal classification, jet differentiation, and the dimension and
-kernel calculations used for the lower bound. The choice of the cyclic
-rows, their degree growth and the realisation by iterated integrals are
-given in Section~\ref{sec:zero}. The Selmer and disc modules verify
-bounded-degree elimination, primitive reduction and inverse translation.
-Localisation, the Coleman comparison and the auxiliary-polynomial count
-are supplied by the cited results and Section~\ref{sec:discs}.
-The exceptional-prime modules verify the local tail and finite-field
-implications with the stated analytic inputs. The exact tables are
-checked by arithmetic programs.
+The logarithmic modules verify the cyclic-row construction and degree growth
+from a single input row at centre $b=0$ (\texttt{cyclic\_logarithmic\_zero\_estimate}),
+the last-pivot echelon row and adjugate denominator, the bounded-height
+horizontal classification, jet differentiation, and the dimension and kernel
+calculations underlying the quadratic lower bound; the realisation by iterated
+integrals is given in Section~\ref{sec:zero}. The Selmer and disc modules
+verify bounded-degree elimination, primitive $p$-adic reduction, and inverse
+translation, while localisation, the Coleman comparison, and the
+auxiliary-polynomial root count are supplied by the cited results and
+Section~\ref{sec:discs}. Finally, the exceptional-prime modules verify the
+local $p$-adic tail bounds and finite-field sieve implications, with the exact
+tables checked by the arithmetic programs described in
+Section~\ref{sec:exceptional}.
 
 \begin{samepage}
-To reproduce the rank computation, run the following command.\par\nopagebreak
+To reproduce the rank computation and the 45-prime genus-three census, run the
+following commands in the companion directory:\par\nopagebreak
 \begin{verbatim}
 sage -python mixed_rank.py --certify 1 2 3
-\end{verbatim}
-\end{samepage}
-To reproduce the 45-prime census and its witnesses, run this command in
-the same directory.
-\begin{verbatim}
 sage -python genus_three_jacobian.py
 \end{verbatim}
+\end{samepage}
