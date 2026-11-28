@@ -241,4 +241,390 @@ theorem two_chain_kernel {F : Type*} [Field F] {r s : ℕ}
   have hz : u (Fin.last r) = 0 := he.resolve_right hj
   exact ⟨(last_supported u hu).trans (by simp [hz]), last_supported v hv⟩
 
+/-! ### Cyclic differentiation and end-to-end Theorem 1.1 at centre 0 -/
+
+private theorem slope_eq_div (u v : Polynomial k) (hv : v ≠ 0) :
+    slope (liftPoly u / liftPoly v) =
+      liftPoly (u.derivative * v - u * v.derivative) / liftPoly (v ^ 2) := by
+  set x : K := liftPoly u / liftPoly v
+  have hvd : liftPoly v ≠ 0 := RatFunc.algebraMap_ne_zero hv
+  have hxd : liftPoly x.denom ≠ 0 := RatFunc.algebraMap_ne_zero x.denom_ne_zero
+  have hmul : u * x.denom = x.num * v := by
+    apply RatFunc.algebraMap_injective k
+    simp only [map_mul]
+    have h1 : x * liftPoly v = liftPoly u := div_mul_cancel₀ _ hvd
+    have h2 : x * liftPoly x.denom = liftPoly x.num := by
+      conv_lhs => arg 1; rw [← x.num_div_denom]
+      exact div_mul_cancel₀ _ hxd
+    calc
+      liftPoly u * liftPoly x.denom = (x * liftPoly v) * liftPoly x.denom := by rw [h1]
+      _ = (x * liftPoly x.denom) * liftPoly v := by ring
+      _ = liftPoly x.num * liftPoly v := by rw [h2]
+  have hderiv := congrArg Polynomial.derivative hmul
+  simp only [Polynomial.derivative_mul] at hderiv
+  have hpoly : crossDeriv x * v ^ 2 = (u.derivative * v - u * v.derivative) * x.denom ^ 2 := by
+    dsimp [crossDeriv]
+    linear_combination
+      -(v * x.denom) * hderiv +
+      (x.denom.derivative * v + x.denom * v.derivative) * hmul
+  unfold slope
+  rw [div_eq_div_iff (RatFunc.algebraMap_ne_zero (pow_ne_zero 2 x.denom_ne_zero))
+    (RatFunc.algebraMap_ne_zero (pow_ne_zero 2 hv))]
+  simpa only [map_mul] using congrArg liftPoly hpoly
+
+private theorem slope_liftPoly (u : Polynomial k) :
+    slope (liftPoly u) = liftPoly u.derivative := by
+  have h := slope_eq_div u 1 one_ne_zero
+  simpa using h
+
+private theorem slope_add (x y : K) : slope (x + y) = slope x + slope y := by
+  have hx : liftPoly x.denom ≠ 0 := RatFunc.algebraMap_ne_zero x.denom_ne_zero
+  have hy : liftPoly y.denom ≠ 0 := RatFunc.algebraMap_ne_zero y.denom_ne_zero
+  have hsum : x + y =
+      liftPoly (x.num * y.denom + y.num * x.denom) / liftPoly (x.denom * y.denom) := by
+    conv_lhs => rw [← x.num_div_denom, ← y.num_div_denom]
+    rw [div_add_div _ _ hx hy]
+    simp only [map_add, map_mul]
+    ring
+  rw [hsum, slope_eq_div _ _ (mul_ne_zero x.denom_ne_zero y.denom_ne_zero)]
+  unfold slope crossDeriv
+  have hxy2 : liftPoly ((x.denom * y.denom) ^ 2) ≠ 0 :=
+    RatFunc.algebraMap_ne_zero (pow_ne_zero 2 (mul_ne_zero x.denom_ne_zero y.denom_ne_zero))
+  have hx2 : liftPoly (x.denom ^ 2) ≠ 0 :=
+    RatFunc.algebraMap_ne_zero (pow_ne_zero 2 x.denom_ne_zero)
+  have hy2 : liftPoly (y.denom ^ 2) ≠ 0 :=
+    RatFunc.algebraMap_ne_zero (pow_ne_zero 2 y.denom_ne_zero)
+  rw [div_add_div _ _ hx2 hy2, div_eq_div_iff hxy2 (mul_ne_zero hx2 hy2)]
+  simp only [← map_mul, ← map_add]
+  congr 1
+  simp only [Polynomial.derivative_add, Polynomial.derivative_mul]
+  ring
+
+private theorem slope_mul (x y : K) : slope (x * y) = slope x * y + x * slope y := by
+  have hx : liftPoly x.denom ≠ 0 := RatFunc.algebraMap_ne_zero x.denom_ne_zero
+  have hy : liftPoly y.denom ≠ 0 := RatFunc.algebraMap_ne_zero y.denom_ne_zero
+  have hprod : x * y = liftPoly (x.num * y.num) / liftPoly (x.denom * y.denom) := by
+    conv_lhs => rw [← x.num_div_denom, ← y.num_div_denom]
+    rw [div_mul_div_comm]
+    simp only [map_mul]
+  rw [hprod, slope_eq_div _ _ (mul_ne_zero x.denom_ne_zero y.denom_ne_zero)]
+  conv_rhs =>
+    arg 1; arg 2; rw [← y.num_div_denom]
+  conv_rhs =>
+    arg 2; arg 1; rw [← x.num_div_denom]
+  unfold slope crossDeriv
+  have hxy2 : liftPoly ((x.denom * y.denom) ^ 2) ≠ 0 :=
+    RatFunc.algebraMap_ne_zero (pow_ne_zero 2 (mul_ne_zero x.denom_ne_zero y.denom_ne_zero))
+  have hx2 : liftPoly (x.denom ^ 2) ≠ 0 :=
+    RatFunc.algebraMap_ne_zero (pow_ne_zero 2 x.denom_ne_zero)
+  have hy2 : liftPoly (y.denom ^ 2) ≠ 0 :=
+    RatFunc.algebraMap_ne_zero (pow_ne_zero 2 y.denom_ne_zero)
+  rw [div_mul_div_comm, div_mul_div_comm,
+    div_add_div _ _ (mul_ne_zero hx2 hy) (mul_ne_zero hx hy2),
+    div_eq_div_iff hxy2 (mul_ne_zero (mul_ne_zero hx2 hy) (mul_ne_zero hx hy2))]
+  simp only [← map_mul, ← map_add]
+  congr 1
+  simp only [Polynomial.derivative_mul]
+  ring
+
+/-- Polynomial connection matrix cleared by `T = poleProduct (insert 0 s)`. -/
+noncomputable def polyConnectionMatrix {J : Type*} (s : Finset k) (A : k → Matrix J J k) :
+    Matrix J J (Polynomial k) :=
+  ∑ a ∈ s, poleProduct ((insert 0 s).erase a) • (A a).map C
+
+/-- One step of the cleared polynomial row derivation `D h = T h' + ∑_{a ∈ s} (T/(X-a)) h A_a`. -/
+noncomputable def polyDerivStep {J : Type*} [Fintype J] (s : Finset k) (A : k → Matrix J J k)
+    (h : J → Polynomial k) : J → Polynomial k :=
+  fun j => poleProduct (insert 0 s) * (h j).derivative + (h ᵥ* polyConnectionMatrix s A) j
+
+private theorem natDegree_poleProduct (t : Finset k) : (poleProduct t).natDegree = t.card := by
+  classical
+  induction t using Finset.induction_on with
+  | empty => simp [poleProduct]
+  | insert a t ha ih =>
+    rw [poleProduct, Finset.prod_insert ha, ← poleProduct,
+      Polynomial.natDegree_mul (X_sub_C_ne_zero a) (poleProduct_ne_zero t),
+      Polynomial.natDegree_X_sub_C, ih, Finset.card_insert_of_notMem ha, add_comm]
+
+private theorem polyDerivStep_natDegree {J : Type*} [Fintype J] (s : Finset k)
+    (A : k → Matrix J J k) (h : J → Polynomial k) (m : ℕ)
+    (hm : ∀ j, (h j).natDegree ≤ m) :
+    ∀ j, (polyDerivStep s A h j).natDegree ≤ m + ((insert 0 s).card - 1) := by
+  classical
+  set d := (insert 0 s).card - 1
+  have hcard : 1 ≤ (insert 0 s).card := Finset.card_pos.mpr ⟨0, Finset.mem_insert_self 0 s⟩
+  have hTdeg : (poleProduct (insert 0 s)).natDegree = d + 1 := by
+    rw [natDegree_poleProduct]; omega
+  intro j
+  unfold polyDerivStep
+  refine (Polynomial.natDegree_add_le _ _).trans (max_le ?_ ?_)
+  · by_cases hd0 : (h j).derivative = 0
+    · simp [hd0]
+    · refine (Polynomial.natDegree_mul_le).trans ?_
+      have hhd : (h j).derivative.natDegree + 1 ≤ (h j).natDegree := by
+        have hne : (h j).natDegree ≠ 0 := by
+          intro h0
+          rw [Polynomial.eq_C_of_natDegree_eq_zero h0, Polynomial.derivative_C] at hd0
+          exact hd0 rfl
+        have := Polynomial.natDegree_derivative_le (h j)
+        omega
+      have hhj := hm j
+      omega
+  · simp only [vecMul, dotProduct, polyConnectionMatrix, Matrix.sum_apply, Matrix.smul_apply,
+      Matrix.map_apply, smul_eq_mul, Finset.mul_sum]
+    refine (Polynomial.natDegree_sum_le _ _).trans (Finset.sup_le fun i _ => ?_)
+    refine (Polynomial.natDegree_sum_le _ _).trans (Finset.sup_le fun a ha => ?_)
+    have ha' : a ∈ insert 0 s := Finset.mem_insert_of_mem ha
+    have hdeg_e : (poleProduct ((insert 0 s).erase a)).natDegree = d := by
+      rw [natDegree_poleProduct, Finset.card_erase_of_mem ha']
+    have hdeg_c : (poleProduct ((insert 0 s).erase a) * C (A a i j)).natDegree ≤ d :=
+      Polynomial.natDegree_mul_le.trans (by rw [hdeg_e, Polynomial.natDegree_C, add_zero])
+    exact Polynomial.natDegree_mul_le.trans (add_le_add (hm i) hdeg_c)
+
+private theorem liftPoly_polyDerivStep {J : Type*} [Fintype J] (s : Finset k)
+    (A : k → Matrix J J k) (h : J → Polynomial k) :
+    let factor : K := if (0 : k) ∈ s then 1 else liftPoly X
+    ∀ j, liftPoly (polyDerivStep s A h j) =
+      factor * (liftPoly (poleProduct s) * slope (liftPoly (h j)) +
+        ((liftPoly ∘ h) ᵥ* connectionMatrix s (fun a => -A a)) j) := by
+  classical
+  intro factor j
+  have hT_eq : poleProduct (insert 0 s) = (if (0 : k) ∈ s then 1 else X) * poleProduct s := by
+    by_cases h0 : (0 : k) ∈ s
+    · simp [h0, Finset.insert_eq_of_mem h0]
+    · simp [h0, poleProduct, Finset.prod_insert h0]
+  have herase_eq (a : k) (ha : a ∈ s) :
+      poleProduct ((insert 0 s).erase a) =
+        (if (0 : k) ∈ s then 1 else X) * poleProduct (s.erase a) := by
+    by_cases h0 : (0 : k) ∈ s
+    · simp [h0, Finset.insert_eq_of_mem h0]
+    · have hne : (0 : k) ≠ a := fun h => h0 (h ▸ ha)
+      have h0e : (0 : k) ∉ s.erase a := fun h => h0 (Finset.mem_of_mem_erase h)
+      have heq : (insert (0 : k) s).erase a = insert 0 (s.erase a) := by
+        ext x
+        by_cases hx : x = 0 <;> simp [hx, hne]
+      rw [heq]
+      simp [h0, poleProduct, Finset.prod_insert h0e]
+  have hfac_eq : liftPoly (if (0 : k) ∈ s then (1 : Polynomial k) else X) = factor := by
+    by_cases h0 : (0 : k) ∈ s <;> simp [factor, h0]
+  unfold polyDerivStep
+  rw [map_add, slope_liftPoly, hT_eq, map_mul, map_mul, hfac_eq, mul_assoc, mul_add]
+  congr 1
+  have hlhs :
+      liftPoly ((h ᵥ* polyConnectionMatrix s A) j) =
+        ∑ a ∈ s, ∑ i : J,
+          liftPoly (h i) *
+            (liftPoly (poleProduct ((insert 0 s).erase a)) * RatFunc.C (A a i j)) := by
+    simp only [vecMul, dotProduct, polyConnectionMatrix, Matrix.sum_apply, Matrix.smul_apply,
+      Matrix.map_apply, smul_eq_mul, map_sum, map_mul, RatFunc.algebraMap_C, Finset.mul_sum]
+    exact Finset.sum_comm
+  have hrhs :
+      factor * ((liftPoly ∘ h) ᵥ* connectionMatrix s (fun a => -A a)) j =
+        ∑ a ∈ s, ∑ i : J,
+          factor * (liftPoly (h i) * RatFunc.C (A a i j) * liftPoly (poleProduct (s.erase a))) := by
+    rw [connection_action]
+    simp only [vecMul, dotProduct, Matrix.map_apply, Matrix.neg_apply, Function.comp_apply,
+      map_neg, mul_neg, Finset.sum_neg_distrib, neg_mul, neg_neg, Finset.mul_sum, Finset.sum_mul]
+  rw [hlhs, hrhs]
+  refine Finset.sum_congr rfl fun a ha => ?_
+  rw [herase_eq a ha, map_mul, hfac_eq]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  ring
+
+/-- End-to-end cyclic form of Theorem 1.1 (at centre `b = 0`): starting from a single
+nonzero polynomial row `P` of degree at most `A`, constructing its maximal independent
+cyclic prefix `P, DP, ..., D^{r-1}P`, and propagating vanishing along the truncated jet
+shows `X^(H+1) ∤ P · w` whenever `H = N A + d C(N, 2) < p`. -/
+theorem cyclic_logarithmic_zero_estimate {J : Type*} [Fintype J] [LinearOrder J]
+    (s : Finset k) (A_res : k → Matrix J J k) (unitCol : J)
+    (tri : ∀ a ∈ s, ∀ i j, j ≤ i → A_res a i j = 0)
+    (joint : ∀ c : J → k, (∀ a ∈ s, c ᵥ* A_res a = 0) → ∀ j ≠ unitCol, c j = 0)
+    (P : J → Polynomial k) (hP : P ≠ 0) (A : ℕ) (hPA : ∀ j, (P j).natDegree ≤ A)
+    (H_lt : Fintype.card J * A + ((insert 0 s).card - 1) * (Fintype.card J).choose 2 < p)
+    (w : J → Polynomial k) (hw : w unitCol = 1)
+    (jet : ∀ j, X ^ p ∣ poleProduct (insert 0 s) * (w j).derivative -
+      (polyConnectionMatrix s A_res *ᵥ w) j) :
+    ¬ X ^ (Fintype.card J * A + ((insert 0 s).card - 1) * (Fintype.card J).choose 2 + 1) ∣
+      P ⬝ᵥ w := by
+  classical
+  set N := Fintype.card J
+  set d := (insert 0 s).card - 1
+  let row : ℕ → J → Polynomial k := fun n => (polyDerivStep s A_res)^[n] P
+  let Indep (n : ℕ) : Prop := LinearIndependent K (fun i : Fin n => liftPoly ∘ row i.val)
+  have hrow_deg (n : ℕ) : ∀ j, (row n j).natDegree ≤ A + n * d := by
+    induction n with
+    | zero => simpa [row] using hPA
+    | succ n ih =>
+      intro j
+      have hstep := polyDerivStep_natDegree s A_res (row n) (A + n * d) ih j
+      simpa [row, Function.iterate_succ_apply', Nat.succ_mul, add_assoc] using hstep
+  have hnot_succ : ¬ Indep (N + 1) := by
+    intro hind
+    have hle := LinearIndependent.fintype_card_le_finrank hind
+    rw [Fintype.card_fin, Module.finrank_pi_fintype, Finset.sum_const, Finset.card_univ,
+      smul_eq_mul, Module.finrank_self, mul_one] at hle
+    omega
+  have hex : ∃ n, ¬ Indep (n + 1) := ⟨N, hnot_succ⟩
+  let r := Nat.find hex
+  have hr_le : r ≤ N := Nat.find_le hnot_succ
+  have hr_not : ¬ Indep (r + 1) := Nat.find_spec hex
+  have hr_pos : 0 < r := by
+    by_contra h0
+    have hr0 : r = 0 := Nat.eq_zero_of_not_pos h0
+    apply hr_not
+    rw [hr0]
+    refine Fintype.linearIndependent_iff.mpr fun g hg i => ?_
+    fin_cases i
+    rw [Fin.sum_univ_one] at hg
+    by_contra hgi
+    apply hP
+    funext j
+    have hj := congrFun hg j
+    simp only [Pi.smul_apply, smul_eq_mul, Function.comp_apply, Pi.zero_apply, row,
+      Fin.val_zero, Function.iterate_zero, id_eq] at hj
+    exact RatFunc.algebraMap_injective k
+      (((mul_eq_zero.mp hj).resolve_left hgi).trans (map_zero liftPoly).symm)
+  have hr_ind : Indep r := by
+    have hlt : r - 1 < r := Nat.sub_lt hr_pos zero_lt_one
+    have hnot := Nat.find_min hex hlt
+    rw [Nat.sub_add_cancel hr_pos] at hnot
+    exact not_not.mp hnot
+  have hnext_mem :
+      (liftPoly ∘ row r) ∈
+        Submodule.span K (Set.range (fun i : Fin r => liftPoly ∘ row i.val)) := by
+    by_contra hmem
+    apply hr_not
+    refine Fintype.linearIndependent_iff.mpr fun g hg => ?_
+    rw [Fin.sum_univ_castSucc] at hg
+    have hlast : g (Fin.last r) = 0 := by
+      by_contra hgl
+      apply hmem
+      have heq : liftPoly ∘ row r =
+          ∑ i : Fin r, (-(g (Fin.last r))⁻¹ * g i.castSucc) • (liftPoly ∘ row i.val) := by
+        have h1 : g (Fin.last r) • (liftPoly ∘ row r) =
+            -(∑ i : Fin r, g i.castSucc • (liftPoly ∘ row i.val)) :=
+          eq_neg_of_add_eq_zero_right hg
+        calc
+          liftPoly ∘ row r = (g (Fin.last r))⁻¹ • (g (Fin.last r) • (liftPoly ∘ row r)) :=
+            (inv_smul_smul₀ hgl _).symm
+          _ = (g (Fin.last r))⁻¹ • -(∑ i : Fin r, g i.castSucc • (liftPoly ∘ row i.val)) := by
+            rw [h1]
+          _ = ∑ i : Fin r, (-(g (Fin.last r))⁻¹ * g i.castSucc) • (liftPoly ∘ row i.val) := by
+            rw [smul_neg, Finset.smul_sum, ← Finset.sum_neg_distrib]
+            refine Finset.sum_congr rfl fun i _ => ?_
+            rw [smul_smul, neg_mul, neg_smul]
+      rw [heq]
+      exact Submodule.sum_mem _ fun i _ =>
+        Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
+    rw [hlast, zero_smul, add_zero] at hg
+    have hcast := Fintype.linearIndependent_iff.mp hr_ind (fun i : Fin r => g i.castSucc) hg
+    intro i
+    exact Fin.lastCases hlast hcast i
+  let M : Matrix (Fin r) J (Polynomial k) := Matrix.of fun i j => row i.val j
+  let degs : Fin r → ℕ := fun i => A + i.val * d
+  have hM_rows : (M.map liftPoly).row = fun i : Fin r => liftPoly ∘ row i.val := by
+    ext i j; simp [M]
+  have hM_ind : LinearIndependent K (M.map liftPoly).row := by
+    rw [hM_rows]; exact hr_ind
+  have hM_deg : ∀ i j, (M i j).natDegree ≤ degs i := fun i j => hrow_deg i.val j
+  have hsum_degs : ∑ i : Fin r, degs i = r * A + d * r.choose 2 := by
+    dsimp [degs]
+    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      smul_eq_mul, ← Finset.sum_mul, Fin.sum_univ_eq_sum_range (fun n => n) r]
+    have htri : ∑ n ∈ Finset.range r, n = r.choose 2 := by
+      induction r with
+      | zero => simp
+      | succ m ih =>
+        rw [Finset.sum_range_succ, ih, Nat.choose_succ_succ, Nat.choose_one_right, add_comm]
+    rw [htri, mul_comm d]
+  have hsum_le : ∑ i : Fin r, degs i ≤ N * A + d * N.choose 2 := by
+    rw [hsum_degs]
+    exact add_le_add (Nat.mul_le_mul_right A hr_le)
+      (Nat.mul_le_mul_left d (Nat.choose_le_choose 2 hr_le))
+  have hsum_lt : ∑ i : Fin r, degs i < p := hsum_le.trans_lt H_lt
+  let δ : K →+ K :=
+    { toFun := fun x => liftPoly (poleProduct s) * slope x
+      map_zero' := by simp [slope, crossDeriv]
+      map_add' := fun x y => by rw [slope_add, mul_add] }
+  have hleib : ∀ a b : K, δ (a * b) = δ a * b + a * δ b := by
+    intro a b
+    dsimp [δ]
+    rw [slope_mul]
+    ring
+  have hgen : ∀ i : Fin r,
+      (fun j => δ ((M.map liftPoly) i j) +
+        ((M.map liftPoly).row i ᵥ* connectionMatrix s (fun a => -A_res a)) j) ∈
+        Submodule.span K (Set.range (M.map liftPoly).row) := by
+    intro i
+    let factor : K := if (0 : k) ∈ s then 1 else liftPoly X
+    have hfac_ne : factor ≠ 0 := by
+      by_cases h0 : (0 : k) ∈ s
+      · simp [factor, h0]
+      · dsimp [factor]
+        rw [ite_eq_right h0]
+        exact RatFunc.algebraMap_ne_zero Polynomial.X_ne_zero
+    have hrow_eq :
+        (fun j => δ ((M.map liftPoly) i j) +
+          ((M.map liftPoly).row i ᵥ* connectionMatrix s (fun a => -A_res a)) j) =
+        factor⁻¹ • (liftPoly ∘ row (i.val + 1)) := by
+      funext j
+      have hstep := liftPoly_polyDerivStep s A_res (row i.val) j
+      have hnext : row (i.val + 1) = polyDerivStep s A_res (row i.val) :=
+        Function.iterate_succ_apply' _ _ _
+      change δ (liftPoly (row i.val j)) +
+          ((liftPoly ∘ row i.val) ᵥ* connectionMatrix s (fun a => -A_res a)) j =
+        factor⁻¹ * liftPoly (row (i.val + 1) j)
+      rw [hnext, hstep]
+      dsimp only [δ, factor]
+      exact (inv_mul_cancel_left₀ hfac_ne _).symm
+    rw [hrow_eq]
+    apply Submodule.smul_mem
+    rw [hM_rows]
+    by_cases hlt : i.val + 1 < r
+    · exact Submodule.subset_span ⟨⟨i.val + 1, hlt⟩, rfl⟩
+    · have heq : i.val + 1 = r := by omega
+      rw [heq]
+      exact hnext_mem
+  have hstable := stable_span_of_row_derivatives (M.map liftPoly) δ hleib
+    (connectionMatrix s (fun a => -A_res a)) hgen
+  have htri_neg : ∀ a ∈ s, ∀ i j, j ≤ i → (-A_res a) i j = 0 := by
+    intro a ha i j hij; simp [tri a ha i j hij]
+  have hjoint_neg : ∀ c : J → k, (∀ a ∈ s, c ᵥ* (-A_res a) = 0) → ∀ j ≠ unitCol, c j = 0 := by
+    intro c hc
+    exact joint c fun a ha => by
+      have h := hc a ha
+      rw [Matrix.vecMul_neg, neg_eq_zero] at h
+      exact h
+  have : Nonempty (Fin r) := ⟨⟨0, hr_pos⟩⟩
+  obtain ⟨i₀, hi₀⟩ := logarithmic_nonvanishing s (fun a => -A_res a) unitCol
+    htri_neg hjoint_neg M degs hM_ind hM_deg hsum_lt hstable w hw
+  intro hdiv
+  apply hi₀
+  set m := (∑ j : Fin r, degs j) + 1
+  have hm_le_H : m ≤ N * A + d * N.choose 2 + 1 := Nat.succ_le_succ hsum_le
+  have hm_le_p : m ≤ p := hsum_lt
+  have hdiv_m : X ^ m ∣ P ⬝ᵥ w := (pow_dvd_pow X hm_le_H).trans hdiv
+  have hT_split : poleProduct (insert 0 s) = X * poleProduct ((insert 0 s).erase 0) := by
+    have h := (Finset.mul_prod_erase (insert (0 : k) s) (fun a => X - C a)
+      (Finset.mem_insert_self 0 s)).symm
+    change poleProduct (insert 0 s) = (X - C 0) * poleProduct ((insert 0 s).erase 0) at h
+    simpa only [map_zero, sub_zero] using h
+  have hjet_m (j : J) : X ^ m ∣ X * poleProduct ((insert 0 s).erase 0) * (w j).derivative -
+      (polyConnectionMatrix s A_res *ᵥ w) j := by
+    rw [← hT_split]
+    exact (pow_dvd_pow X hm_le_p).trans (jet j)
+  have hprop (n : ℕ) : X ^ m ∣ row n ⬝ᵥ w := by
+    induction n with
+    | zero => simpa [row] using hdiv_m
+    | succ n ih =>
+      have hnext : row (n + 1) = polyDerivStep s A_res (row n) :=
+        Function.iterate_succ_apply' _ _ _
+      rw [hnext]
+      have hpres := jet_derivative_preserves m (poleProduct ((insert 0 s).erase 0))
+        (polyConnectionMatrix s A_res) (row n) w hjet_m ih
+      unfold polyDerivStep
+      rw [hT_split]
+      exact hpres
+  exact hprop i₀.val
+
 end ChabautyKimDiscs.LogarithmicZeroEstimate

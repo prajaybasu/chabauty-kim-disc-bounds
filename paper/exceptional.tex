@@ -160,31 +160,31 @@ At $11$ the same $H,Q$ test as at $1006003$ gives seven and one
 residues respectively and sixteen simple depth-two classes.
 
 \paragraph{Reproduction and precision.}
-The companion source gives the three exhaustive screen commands in
-\path{paper/README.md} and the sixteen lift records at $p=1006003$ in
-\path{chabauty-kim/lifts.jsonl}. SageMath uses Bluestein convolution for
-the four tables. The independent FLINT~3 checker uses a polynomial subproduct tree.
-The two paths compare every table entry. At \(p=1006003\) the precision-12
-calculation produces the sixteen rows of the accompanying lift table.
-For $1006003$, \texttt{check\_lifts.py 1006003 26} and the same command
-with $32$ independently reproduce the sixteen JSON lines using NumPy,
-gmpy2, modular integration and Newton iteration. To reproduce the small
-Wieferich field counts run \texttt{sage -python family\_budget.py}
-with each prime as its argument. At a centre $\zeta$ the weight-$m$
-depleted value is the unit moment of $x^{-m}$ for the measure with
-mass $\zeta^a/(1-\zeta^{p^e})$ on $a+p^e\mathbb Z_p$.
-Expansion at $a=i+pb$ through degree $r-1$ computes it modulo $p^r$,
-since all higher terms lie in $p^r\mathbb Z_p$. Multiplication by
-$p^m/(p^m-1)$ restores the Coleman value. In $t=(z-\zeta)/p$,
-successive integrations of $d\Li_m=
-\Li_{m-1}\,dz/z$ give degree-$j$ coefficients of
-valuation at least $j-m\lfloor\log_p j\rfloor$. The checkers cap precision
-at the coefficient and omitted-tail bounds before dividing by powers
-of $p$. At the Wolstenholme primes eight depleted digits give absolute
-precision $20$ for the displayed raw determinants. Lean checks the
-algebraic cancellations, local reduction implications and discriminant
-test. The numerical tables, Coleman input and Hensel identifications
-enter through the calculations above.
+The companion repository documents the three exhaustive screen commands in
+\path{paper/README.md} and records the sixteen lift entries at $p=1006003$ in
+\path{chabauty-kim/lifts.jsonl}. Each finite-field table is computed twice and
+compared entry by entry: once in SageMath via Bluestein convolution, and
+independently in FLINT~3 using a polynomial subproduct tree. At \(p=1006003\),
+the precision-12 SageMath run produces the sixteen lift rows, which
+\texttt{check\_lifts.py 1006003 26} and \texttt{check\_lifts.py 1006003 32}
+independently reproduce via NumPy, gmpy2, modular integration, and Newton
+iteration; the smaller Wieferich counts are reproduced by running
+\texttt{sage -python family\_budget.py} at each prime.
+
+At a Teichm\"uller centre $\zeta$, the weight-$m$ $p$-depleted polylogarithm is
+the unit moment of $x^{-m}$ for the measure assigning mass
+$\zeta^a/(1-\zeta^{p^e})$ to $a+p^e\mathbb Z_p$. Expanding at $a=i+pb$ through
+degree $r-1$ determines it modulo $p^r$ (all higher terms lie in
+$p^r\mathbb Z_p$), and multiplying by $p^m/(p^m-1)$ recovers the Coleman value.
+In the local parameter $t=(z-\zeta)/p$, successive integrations of
+$d\Li_m=\Li_{m-1}\,dz/z$ produce degree-$j$ coefficients of valuation at least
+$j-m\lfloor\log_p j\rfloor$, so the verifiers cap working precision at the
+coefficient and omitted-tail bounds before dividing by powers of $p$; at the two
+Wolstenholme primes, eight depleted digits yield absolute precision $20$ for the
+displayed raw determinants. In Lean~4 we verify the algebraic cancellations,
+local reduction implications, and discriminant criterion, while the finite-field
+tables, Coleman evaluations, and Hensel lifts enter through the computations
+above.
 
 \subsection{Orders three, four and six on the torsion component}
 
@@ -249,15 +249,14 @@ $p$ & $i\bmod p$ & $\ell_2(i)$ & $\ell_4(i)$ & $M_2(i)/p\bmod p$\\
 \bottomrule
 \end{tabular}\par}
 \smallskip
-Here the $\ell_m$ columns are finite-field values. For either
-conductor the moment column is reproducible modulo $p^2$ by summing
-$\eta^a a^{-m}/(1-\eta)$ over $1\le a<p^2$, $p\nmid a$.
-In $a=u+pb$, the two inner sums are
-$\sum_{b=0}^{p-1}\eta^b=1$ and
-$\sum_{b=0}^{p-1}b\eta^b=(p-1)\eta/(\eta-1)$; expanding the inverse
-power to first order leaves $p-1$ outer summands. Inversion handles
-the conjugate root. This excludes primitive fourth roots on $(1,1)$
-for $7\le p<10^7$. Both range conclusions use the cited searches
-and direct calculations at the listed exceptions. They concern these
-specified torsion orders; the distribution of other orders and the
-cross-prime density of simultaneous zeros remain open here.
+Here the $\ell_m$ columns record finite-field values. For either conductor, the
+moment column can be reproduced modulo $p^2$ by summing
+$\eta^a a^{-m}/(1-\eta)$ over $1\le a<p^2$ with $p\nmid a$: writing $a=u+pb$,
+the two inner sums evaluate to $\sum_{b=0}^{p-1}\eta^b=1$ and
+$\sum_{b=0}^{p-1}b\eta^b=(p-1)\eta/(\eta-1)$, so expanding $a^{-m}$ to first
+order leaves only $p-1$ outer summands, while inversion handles the conjugate
+root. Together with the cited searches and the direct calculations at the
+listed exceptions, this excludes primitive fourth roots of unity on $(1,1)$ for
+$7\le p<10^7$ (and primitive third and sixth roots for $7\le p<2\cdot10^7$);
+higher torsion orders and the cross-prime density of simultaneous zeros remain
+open.
