@@ -11,7 +11,8 @@ archive = paper / "build" / "finite-polylogarithms-source.tar.gz"
 
 with TemporaryDirectory() as tmp:
     stage = Path(tmp)
-    for path in (*paper.glob("*.tex"), paper / "references.bib", paper / "build/main.bbl"):
+    for path in (*paper.glob("*.tex"), paper / "references.bib", paper / "build/main.bbl",
+                 repo / "LICENSE"):
         copy2(path, stage / path.name)
 
     ancillary = stage / "anc"

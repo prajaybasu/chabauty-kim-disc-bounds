@@ -10,6 +10,8 @@ public import ChabautyKimDiscs.SelmerDiscBound
 public import ChabautyKimDiscs.MixedRank
 public import ChabautyKimDiscs.PolylogZeroEstimate
 public import ChabautyKimDiscs.LogarithmicZeroEstimate
+public import ChabautyKimDiscs.PolylogBoxEstimate
+public import ChabautyKimDiscs.MixedDiscCount
 public import ChabautyKimDiscs.TorsionDisc
 public import ChabautyKimDiscs.ProjectiveDisc
 
