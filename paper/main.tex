@@ -3,8 +3,10 @@
 \usepackage{lmodern,amsmath,amssymb,amsthm,booktabs}
 \usepackage[hmargin=1.15in,vmargin=1.10in]{geometry}
 \usepackage[hidelinks]{hyperref}
+\ifdefined\pdfgentounicode
 \input{glyphtounicode}
 \pdfgentounicode=1
+\fi
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -164,11 +166,9 @@ This work was developed with substantial assistance from large language models,
 including Claude Opus 5.5, Fable 5.2, Gemini 4 Neon, and GPT-6.2 Astra.
 These tools were used to explore and refine arguments, generate and check Lean
 formalizations, perform computational verifications, and assist in drafting the
-manuscript. All mathematical claims, proofs, and computations were independently
-verified by the author. Lean~4 checks algebraic lemmas, eliminations and
+manuscript. Lean~4 checks algebraic lemmas, eliminations and
 local tail bounds. The final paragraph of Section~\ref{sec:discussion} describes
-the scope of the formalisation and the computational checks. The author takes full
-responsibility for the correctness and content of the paper.
+the scope of the formalisation and the computational checks.
 
 \bibliographystyle{plain}
 \bibliography{references}
